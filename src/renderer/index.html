@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src https://upload.wikimedia.org data:; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WikiRand</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="card" id="card">
+    <header class="topbar">
+      <div class="brand"><span class="logo">W</span><span>WikiRand</span><span class="chip" id="langChip">fa</span></div>
+      <div class="tools">
+        <button class="icon-btn" id="btnPause" data-tip="pause"><svg><use href="#i-pause"/></svg></button>
+        <button class="icon-btn" id="btnPin" data-tip="pin"><svg><use href="#i-pin"/></svg></button>
+        <button class="icon-btn" id="btnSettings" data-tip="settings"><svg><use href="#i-settings"/></svg></button>
+        <button class="icon-btn" id="btnHide" data-tip="hide"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+
+    <section class="article" id="article" aria-live="polite">
+      <figure class="media" id="media" hidden>
+        <img id="image" alt="" draggable="false">
+      </figure>
+      <div class="body" id="body">
+        <h1 class="title" id="title"></h1>
+        <p class="desc" id="desc"></p>
+        <div class="extract" id="extract"></div>
+      </div>
+
+      <div class="state" id="loading">
+        <div class="sk sk-media"></div>
+        <div class="sk sk-title"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-line short"></div>
+      </div>
+
+      <div class="state message" id="error" hidden>
+        <p id="errorText"></p>
+        <button class="btn" id="btnRetry"></button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button class="icon-btn lg" id="btnPrev"><svg class="flip"><use href="#i-prev"/></svg></button>
+      <button class="btn primary" id="btnOpen"><span id="openLabel"></span><svg><use href="#i-external"/></svg></button>
+      <button class="icon-btn lg" id="btnCopy"><svg><use href="#i-copy"/></svg></button>
+      <button class="icon-btn lg accent" id="btnNext"><svg><use href="#i-shuffle"/></svg></button>
+    </footer>
+    <div class="progress" id="progressWrap"><div class="bar" id="progress"></div></div>
+    <div class="countdown" id="countdown"></div>
+
+    <section class="settings" id="settings" hidden>
+      <h2 id="sTitle"></h2>
+      <label class="row">
+        <span data-i18n="lang"></span>
+        <select id="sLang"></select>
+      </label>
+      <label class="row">
+        <span data-i18n="interval"></span>
+        <span class="num"><input type="number" id="sInterval" min="1" max="1440" step="1"><small data-i18n="minutes"></small></span>
+      </label>
+      <div class="presets" id="sPresets"></div>
+      <label class="row"><span data-i18n="alwaysOnTop"></span><input type="checkbox" class="switch" id="sTop"></label>
+      <label class="row"><span data-i18n="allWorkspaces"></span><input type="checkbox" class="switch" id="sAllWs"></label>
+      <label class="row"><span data-i18n="pauseOnHover"></span><input type="checkbox" class="switch" id="sHover"></label>
+      <label class="row"><span data-i18n="showImage"></span><input type="checkbox" class="switch" id="sImage"></label>
+      <label class="row"><span data-i18n="autostart"></span><input type="checkbox" class="switch" id="sAuto"></label>
+      <label class="row">
+        <span data-i18n="theme"></span>
+        <select id="sTheme">
+          <option value="auto" data-i18n="themeAuto"></option>
+          <option value="light" data-i18n="themeLight"></option>
+          <option value="dark" data-i18n="themeDark"></option>
+        </select>
+      </label>
+      <label class="row">
+        <span data-i18n="opacity"></span>
+        <input type="range" id="sOpacity" min="0.4" max="1" step="0.05">
+      </label>
+      <p class="hint" data-i18n="shortcuts"></p>
+      <button class="btn primary wide" id="btnDone"></button>
+    </section>
+
+    <div class="toast" id="toast" hidden></div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

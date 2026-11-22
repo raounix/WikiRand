@@ -1,22 +1,23 @@
 {
-  "name": "captain",
-  "version": "1.0.0",
-  "description": "test",
-  "main": "main.js",
+  "name": "wikirand",
+  "productName": "WikiRand",
+  "version": "2.0.0",
+  "description": "A desktop widget that shows a random Wikipedia article summary every few minutes",
+  "main": "src/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron . --ozone-platform=x11",
+    "icons": "node scripts/make-icons.js",
+    "install-desktop": "node scripts/install-desktop.js",
+    "uninstall-desktop": "node scripts/install-desktop.js --uninstall"
   },
   "keywords": [
-    "electron"
+    "electron",
+    "wikipedia",
+    "widget"
   ],
   "author": "captain",
   "license": "GPL-3.0",
   "devDependencies": {
-    "electron": "^7.1.3"
-  },
-  "dependencies": {
-    "jquery": "^3.4.1",
-    
-    "toastr": "^2.1.4"
+    "electron": "^45.4.1"
   }
 }
