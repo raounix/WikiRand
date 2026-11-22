@@ -26,7 +26,7 @@
 
   <main class="card" id="card">
     <header class="topbar">
-      <div class="brand"><span class="logo">W</span><span>WikiRand</span><span class="chip" id="langChip">fa</span></div>
+      <div class="brand"><span class="logo">W</span><span>WikiRand</span><span class="chip" id="langChip">fa</span><button class="chip topics-chip" id="topicChip" hidden></button></div>
       <div class="tools">
         <button class="icon-btn" id="btnPause" data-tip="pause"><svg><use href="#i-pause"/></svg></button>
         <button class="icon-btn" id="btnPin" data-tip="pin"><svg><use href="#i-pin"/></svg></button>
@@ -40,6 +40,7 @@
         <img id="image" alt="" draggable="false">
       </figure>
       <div class="body" id="body">
+        <button class="topic-tag" id="topicTag" hidden></button>
         <h1 class="title" id="title"></h1>
         <p class="desc" id="desc"></p>
         <div class="extract" id="extract"></div>
@@ -74,6 +75,16 @@
         <span data-i18n="lang"></span>
         <select id="sLang"></select>
       </label>
+      <div class="group">
+        <label class="row"><span data-i18n="topicsOnly"></span><input type="checkbox" class="switch" id="sTopicsOn"></label>
+        <div class="topics" id="sTopics"></div>
+        <form class="topic-add" id="sTopicForm">
+          <input type="text" id="sTopicInput" maxlength="100" autocomplete="off" spellcheck="false">
+          <button class="btn" type="submit" data-i18n="add"></button>
+        </form>
+        <div class="suggest" id="sSuggest"></div>
+        <p class="hint" data-i18n="topicsHint"></p>
+      </div>
       <label class="row">
         <span data-i18n="interval"></span>
         <span class="num"><input type="number" id="sInterval" min="1" max="1440" step="1"><small data-i18n="minutes"></small></span>

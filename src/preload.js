@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const EVENTS = new Set(['cmd', 'visibility', 'settings:changed']);
 
 contextBridge.exposeInMainWorld('wikirand', {
-  random: (lang) => ipcRenderer.invoke('wiki:random', lang),
+  random: (lang, topics) => ipcRenderer.invoke('wiki:random', lang, topics),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   open: (url) => ipcRenderer.invoke('open-external', url),

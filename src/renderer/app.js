@@ -1,5 +1,5 @@
 'use strict';
-/* global I18N, LANGUAGES, RTL_LANGS */
+/* global I18N, LANGUAGES, RTL_LANGS, SUGGESTED_TOPICS */
 
 const api = window.wikirand;
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,9 @@ const state = {
   settings: null,
   history: [],
   index: -1,
-  prefetch: null,        // { lang, promise }
+  prefetch: null,        // { key, promise }
+  topicsDirty: false,    // topics changed while settings were open
+  reloadQueued: false,   // language/topics changed during a fetch
   loading: false,
   paused: false,
   hover: false,
@@ -37,8 +39,14 @@ function applyI18n() {
   $('btnRetry').textContent = t('retry');
   $('btnDone').textContent = t('done');
   $('sTitle').textContent = t('settingsTitle');
+  const n = activeTopics().length;
   $('langChip').textContent = state.settings.lang;
+  $('topicChip').hidden = !n;
+  $('topicChip').textContent = `# ${localDigits(t('topicCount', { n }))}`;
+  $('topicChip').title = activeTopics().join('، ');
+  $('sTopicInput').placeholder = t('topicPlaceholder');
   renderPresets();
+  renderTopics();
   updatePauseButton();
 }
 
@@ -52,8 +60,11 @@ function applySettings(s) {
   if (prev && prev.intervalMin !== s.intervalMin) resetTimer();
   if (prev && prev.showImage !== s.showImage) render();
   if (prev && prev.lang !== s.lang) {
+    reload();
+  } else if (prev && topicsKey(prev) !== topicsKey(s)) {
     state.prefetch = null;
-    next({ manual: true });
+    if (state.settingsOpen) state.topicsDirty = true;
+    else reload();
   }
 }
 
@@ -73,6 +84,62 @@ function fillSettingsForm() {
   $('sAuto').checked = s.autostart;
   $('sTheme').value = s.theme;
   $('sOpacity').value = s.opacity;
+  $('sTopicsOn').checked = s.topicsEnabled;
+}
+
+// ---------- topics ----------
+function activeTopics(s = state.settings) {
+  return s.topicsEnabled ? (s.topics[s.lang] ?? []) : [];
+}
+const topicsKey = (s) => `${s.lang}|${activeTopics(s).join('\n')}`;
+
+function setTopics(list) {
+  const s = state.settings;
+  return save({ topics: { ...s.topics, [s.lang]: list } });
+}
+
+function addTopic(text) {
+  const topic = text.trim().replace(/\s+/g, ' ');
+  const list = state.settings.topics[state.settings.lang] ?? [];
+  if (!topic || list.includes(topic)) return;
+  setTopics([...list, topic]);
+}
+
+function renderTopics() {
+  const s = state.settings;
+  const list = s.topics[s.lang] ?? [];
+  const box = $('sTopics');
+  box.replaceChildren();
+  if (!list.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = t('noTopics');
+    box.append(p);
+  }
+  for (const topic of list) {
+    const chip = document.createElement('span');
+    chip.className = 'topic-chip' + (s.topicsEnabled ? '' : ' off');
+    chip.dir = 'auto';
+    const label = document.createElement('span');
+    label.textContent = topic;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.textContent = '×';
+    x.title = t('remove', { t: topic });
+    x.onclick = () => setTopics(list.filter((v) => v !== topic));
+    chip.append(label, x);
+    box.append(chip);
+  }
+  const sug = $('sSuggest');
+  sug.replaceChildren();
+  for (const topic of (SUGGESTED_TOPICS[s.lang] ?? []).filter((v) => !list.includes(v))) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip-btn dashed';
+    b.textContent = `+ ${topic}`;
+    b.onclick = () => addTopic(topic);
+    sug.append(b);
+  }
 }
 
 function renderPresets() {
@@ -96,6 +163,10 @@ async function save(patch) {
 function openSettings(open = !state.settingsOpen) {
   state.settingsOpen = open;
   if (open) fillSettingsForm();
+  if (!open && state.topicsDirty) {
+    state.topicsDirty = false;
+    reload();
+  }
   $('settings').hidden = !open;
   $('btnSettings').classList.toggle('on', open);
 }
@@ -112,27 +183,35 @@ function preloadImage(url) {
   });
 }
 
-async function fetchArticle(lang) {
-  const a = await api.random(lang);
+async function fetchArticle(lang, topics) {
+  const a = await api.random(lang, topics);
   if (state.settings.showImage) await preloadImage(a.image);
   return a;
 }
 
 function startPrefetch() {
-  const lang = state.settings.lang;
-  const promise = fetchArticle(lang);
+  const s = state.settings;
+  const promise = fetchArticle(s.lang, activeTopics());
   promise.catch(() => {});
-  state.prefetch = { lang, promise };
+  state.prefetch = { key: topicsKey(s), promise };
 }
 
 async function takeArticle() {
-  const lang = state.settings.lang;
+  const s = state.settings;
   const pf = state.prefetch;
   state.prefetch = null;
-  if (pf && pf.lang === lang) {
+  if (pf && pf.key === topicsKey(s)) {
     try { return await pf.promise; } catch { /* fall through to a fresh fetch */ }
   }
-  return fetchArticle(lang);
+  return fetchArticle(s.lang, activeTopics());
+}
+
+// Fetch a fresh article for the current language/topics (after a settings change).
+function reload() {
+  state.prefetch = null;
+  state.index = state.history.length - 1; // a new article, not a step forward in history
+  if (state.loading) state.reloadQueued = true;
+  else next({ manual: true });
 }
 
 async function next({ manual = false } = {}) {
@@ -157,16 +236,21 @@ async function next({ manual = false } = {}) {
     startPrefetch();
   } catch (err) {
     console.error(err);
+    const noResults = /NO_RESULTS: (.*)$/.exec(err.message);
     if (state.history.length === 0) {
-      showError();
+      showError(noResults ? t('noResults', { t: noResults[1] }) : t('error'));
     } else {
       render();
-      toast(t('offline'));
-      resetTimer(RETRY_MS);
+      toast(noResults ? t('noResults', { t: noResults[1] }) : t('offline'));
+      resetTimer(noResults ? undefined : RETRY_MS);
     }
   } finally {
     state.loading = false;
     $('btnNext').classList.remove('spin');
+    if (state.reloadQueued) {
+      state.reloadQueued = false;
+      reload();
+    }
   }
 }
 
@@ -193,11 +277,11 @@ function showLoading(full) {
   }
 }
 
-function showError() {
+function showError(message) {
   $('loading').hidden = true;
   $('body').hidden = true;
   $('media').hidden = true;
-  $('errorText').textContent = t('error');
+  $('errorText').textContent = message;
   $('error').hidden = false;
   updateNav();
 }
@@ -214,6 +298,12 @@ function render() {
   body.hidden = false;
   body.dir = a.dir || (RTL_LANGS.has(a.lang) ? 'rtl' : 'ltr');
   body.lang = a.lang;
+  const tag = $('topicTag');
+  tag.hidden = !a.topic;
+  if (a.topic) {
+    tag.textContent = `# ${a.topic}`;
+    tag.title = t('topicTip', { t: a.topic });
+  }
   $('title').textContent = a.title;
   $('desc').textContent = a.description;
   $('desc').hidden = !a.description;
@@ -357,6 +447,14 @@ function wire() {
   $('sAuto').onchange = (e) => save({ autostart: e.target.checked });
   $('sTheme').onchange = (e) => save({ theme: e.target.value });
   $('sOpacity').oninput = (e) => save({ opacity: Number(e.target.value) });
+  $('sTopicsOn').onchange = (e) => save({ topicsEnabled: e.target.checked });
+  $('sTopicForm').onsubmit = (e) => {
+    e.preventDefault();
+    addTopic($('sTopicInput').value);
+    $('sTopicInput').value = '';
+  };
+  $('topicTag').onclick = () => openSettings(true);
+  $('topicChip').onclick = () => openSettings(true);
 
   const card = $('card');
   card.addEventListener('mouseenter', () => { state.hover = true; updateCountdown(); });

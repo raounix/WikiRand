@@ -9,6 +9,7 @@ A small desktop **widget** that shows the summary of a random Wikipedia article 
 ## Features
 
 - Random article summary (title, short description, image, intro) from the official Wikipedia REST API
+- **Topics**: limit articles to subjects you care about (e.g. *programming*, *astronomy*, *تاریخ ایران*). Each topic is resolved to Wikipedia's own term, searched, and filtered by title/categories so you get on-topic articles, not ones that merely mention the word. With several topics, one is picked at random each time
 - Auto-refresh on an interval you choose (1 minute – 24 hours), with a progress bar and countdown
 - Pauses while your mouse is over the widget, so the article doesn't change while you read
 - Back/forward through recently shown articles; the next article is prefetched, so it appears instantly
@@ -18,27 +19,120 @@ A small desktop **widget** that shows the summary of a random Wikipedia article 
 
 Keyboard: `Space` next · `←` `→` history · `Enter` open in browser · `P` pause · `Esc` hide
 
-## Run
+## Install
 
-Requires Node.js 18+.
+You need **Git** and **Node.js 18 or newer** (check with `node -v`). WikiRand runs from the project folder; it doesn't need to be packaged.
+
+### Linux
+
+1. Install Git and Node.js. On Ubuntu 24.04+ / Debian 12+:
+
+   ```bash
+   sudo apt install git nodejs npm
+   ```
+
+   On older distros the packaged Node.js is too old; install the LTS version from [nodejs.org](https://nodejs.org/) or with [nvm](https://github.com/nvm-sh/nvm) instead.
+
+2. Download WikiRand and its dependencies:
+
+   ```bash
+   git clone https://github.com/captainpick/WikiRand.git
+   ```
+
+   ```bash
+   cd WikiRand
+   ```
+
+   ```bash
+   npm install
+   ```
+
+3. **Ubuntu 23.10 and newer only:** let Electron use its sandbox (otherwise it exits with *"The SUID sandbox helper binary was found, but is not configured correctly"*):
+
+   ```bash
+   sudo ./scripts/setup-sandbox.sh
+   ```
+
+   This installs a small AppArmor profile for this project's Electron binary, the same approach Ubuntu uses for VS Code and Chrome. Run it again if you move the folder; remove it with `sudo ./scripts/setup-sandbox.sh --remove`.
+
+4. Add WikiRand to your app menu, then start it from there (or run `npm start`):
+
+   ```bash
+   npm run install-desktop
+   ```
+
+5. To start it automatically, open the widget's settings (gear icon) and turn on **Launch at login**.
+
+Notes:
+- On Wayland (GNOME/KDE), apps can't keep themselves on top or choose their own position, so WikiRand runs through XWayland (`--ozone-platform=x11`). `npm start`, the app-menu launcher and the autostart entry already do this.
+- The tray icon on GNOME needs the AppIndicator extension (enabled by default on Ubuntu).
+
+### Windows 10/11
+
+1. Install Git and Node.js. In PowerShell:
+
+   ```powershell
+   winget install Git.Git
+   ```
+
+   ```powershell
+   winget install OpenJS.NodeJS.LTS
+   ```
+
+   Close and reopen PowerShell afterwards so `git` and `npm` are on your PATH. (Or download the installers from [git-scm.com](https://git-scm.com/) and [nodejs.org](https://nodejs.org/).)
+
+2. Download WikiRand and its dependencies:
+
+   ```powershell
+   git clone https://github.com/captainpick/WikiRand.git
+   ```
+
+   ```powershell
+   cd WikiRand
+   ```
+
+   ```powershell
+   npm install
+   ```
+
+3. Add a WikiRand shortcut to the Start menu, then start it from there (or run `npm start`):
+
+   ```powershell
+   npm run install-desktop
+   ```
+
+4. To start it automatically, open the widget's settings (gear icon) and turn on **Launch at login**.
+
+If PowerShell refuses to run `npm` with *"running scripts is disabled on this system"*, run `npm.cmd` instead of `npm`, or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+### Update
+
+From the `WikiRand` folder:
+
+```bash
+git pull
+```
 
 ```bash
 npm install
-npm start
 ```
 
-Add it to your app menu (Linux):
+### Uninstall
 
-```bash
-npm run install-desktop
-```
+1. Turn off **Launch at login** in the widget settings, then quit from the tray menu.
+2. Remove the app-menu / Start-menu entry:
 
-Turn on **Launch at login** in the widget settings to start it automatically.
+   ```bash
+   npm run uninstall-desktop
+   ```
 
-### Notes for Linux (GNOME/KDE on Wayland)
+3. Linux only, if you ran the sandbox setup:
 
-Wayland doesn't let apps keep themselves on top or choose their own position, so WikiRand runs through XWayland (`--ozone-platform=x11`). This is set up for you in `npm start`, the launcher, and the autostart entry.
-The tray icon on GNOME needs the AppIndicator extension (enabled by default on Ubuntu).
+   ```bash
+   sudo ./scripts/setup-sandbox.sh --remove
+   ```
+
+4. Delete the `WikiRand` folder.
 
 ## Project layout
 
@@ -47,7 +141,7 @@ src/main.js          window, tray, IPC, settings
 src/wiki.js          Wikipedia API client
 src/preload.js       safe bridge between the UI and the main process
 src/renderer/        widget UI (HTML/CSS/JS)
-scripts/             icon generator and Linux launcher installer
+scripts/             icon generator, launcher installer, Ubuntu sandbox setup
 ```
 
 ## License

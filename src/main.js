@@ -61,7 +61,7 @@ function createWindow() {
     ...(process.platform === 'linux' ? { type: 'utility' } : {}),
     show: false,
     title: 'WikiRand',
-    icon: path.join(ASSETS, 'icon-256.png'),
+    icon: path.join(ASSETS, process.platform === 'win32' ? 'icon.ico' : 'icon-256.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -140,7 +140,7 @@ function buildTrayMenu() {
 }
 
 function createTray() {
-  const img = nativeImage.createFromPath(path.join(ASSETS, 'tray.png'));
+  const img = nativeImage.createFromPath(path.join(ASSETS, process.platform === 'win32' ? 'icon.ico' : 'tray.png'));
   tray = new Tray(img);
   tray.setToolTip('WikiRand');
   tray.on('click', () => toggleWindow()); // Windows/macOS; Linux AppIndicator only shows the menu
@@ -148,10 +148,10 @@ function createTray() {
 }
 
 function registerIpc() {
-  ipcMain.handle('wiki:random', (_e, lang) => wiki.random(lang));
+  ipcMain.handle('wiki:random', (_e, lang, topics) => wiki.random(lang, topics));
   ipcMain.handle('settings:get', () => settings.get());
   ipcMain.handle('settings:set', (_e, patch) => {
-    const allowed = ['lang', 'intervalMin', 'alwaysOnTop', 'allWorkspaces', 'autostart', 'pauseOnHover', 'showImage', 'theme', 'opacity'];
+    const allowed = ['lang', 'intervalMin', 'alwaysOnTop', 'allWorkspaces', 'autostart', 'pauseOnHover', 'showImage', 'theme', 'opacity', 'topics', 'topicsEnabled'];
     const clean = Object.fromEntries(Object.entries(patch ?? {}).filter(([k]) => allowed.includes(k)));
     return updateSettings(clean);
   });

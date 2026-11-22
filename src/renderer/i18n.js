@@ -1,5 +1,5 @@
 'use strict';
-/* exported I18N, LANGUAGES, RTL_LANGS */
+/* exported I18N, LANGUAGES, RTL_LANGS, SUGGESTED_TOPICS */
 
 const LANGUAGES = [
   ['fa', 'فارسی'], ['en', 'English'], ['ar', 'العربية'], ['de', 'Deutsch'],
@@ -9,6 +9,13 @@ const LANGUAGES = [
 ];
 
 const RTL_LANGS = new Set(['fa', 'ar', 'he', 'ur', 'ps', 'ckb', 'arz', 'azb', 'mzn', 'glk', 'yi']);
+
+// Quick-add topic ideas, written in that Wikipedia's language.
+const SUGGESTED_TOPICS = {
+  fa: ['برنامه‌نویسی', 'هوش مصنوعی', 'ستاره‌شناسی', 'تاریخ ایران', 'فلسفه', 'ریاضیات', 'زیست‌شناسی', 'ادبیات فارسی'],
+  en: ['Computer programming', 'Artificial intelligence', 'Astronomy', 'History', 'Philosophy', 'Mathematics', 'Biology', 'Physics'],
+  simple: ['Computer programming', 'Space', 'History', 'Animals', 'Science'],
+};
 
 const I18N = {
   fa: {
@@ -24,6 +31,10 @@ const I18N = {
     themeAuto: 'خودکار', themeLight: 'روشن', themeDark: 'تیره', opacity: 'شفافیت', done: 'تمام',
     shortcuts: 'میان‌برها: Space مطلب بعدی · ← → جابه‌جایی · Enter باز کردن · P توقف',
     min: 'د', h: 'س',
+    topicsOnly: 'فقط از موضوعات من', add: 'افزودن', topicPlaceholder: 'موضوع، مثلاً برنامه‌نویسی',
+    topicsHint: 'هر کلمه یا عبارتی بنویسید؛ از میان مرتبط‌ترین مقاله‌هایش یکی تصادفی انتخاب می‌شود. با چند موضوع، هر بار یکی از آن‌ها انتخاب می‌شود. موضوع را به زبان ویکی‌پدیای انتخاب‌شده بنویسید.',
+    noTopics: 'موضوعی اضافه نشده؛ مطالب از کل ویکی‌پدیا انتخاب می‌شوند.',
+    noResults: 'برای «{t}» مطلبی پیدا نشد', remove: 'حذف «{t}»', topicCount: '{n} موضوع', topicTip: 'مطلب از موضوع «{t}»',
   },
   en: {
     pause: 'Pause auto-refresh', resume: 'Resume auto-refresh', pin: 'Always on top', settings: 'Settings', hide: 'Hide to tray',
@@ -38,5 +49,9 @@ const I18N = {
     themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', opacity: 'Opacity', done: 'Done',
     shortcuts: 'Shortcuts: Space next · ← → history · Enter open · P pause',
     min: 'm', h: 'h',
+    topicsOnly: 'Only from my topics', add: 'Add', topicPlaceholder: 'Topic, e.g. Computer programming',
+    topicsHint: 'Type any word or phrase; a random article is picked from its most relevant results. With several topics, one is chosen each time. Write topics in the selected Wikipedia language.',
+    noTopics: 'No topics yet; articles come from all of Wikipedia.',
+    noResults: 'Nothing found for “{t}”', remove: 'Remove “{t}”', topicCount: '{n} topics', topicTip: 'From topic “{t}”',
   },
 };
