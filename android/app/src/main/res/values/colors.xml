@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fluent 2 neutrals + WikiRand's indigo brand -->
+    <color name="canvas">#F5F5F5</color>
+    <color name="brand">#5B4FE6</color>
+    <color name="brand2">#8B5CF6</color>
+    <color name="brand_bg2">#EEECFD</color>
+    <color name="brand_fg">#3B2FB8</color>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_stroke">#14000000</color>
+    <color name="widget_fg1">#242424</color>
+    <color name="widget_fg2">#424242</color>
+    <color name="widget_fg3">#616161</color>
+    <color name="widget_chip">#F0F0F0</color>
+</resources>

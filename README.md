@@ -134,6 +134,39 @@ npm install
 
 4. Delete the `WikiRand` folder.
 
+## Android app
+
+`android/` is a standalone Android app (Kotlin + Jetpack Compose) with a
+**Fluent 2** design: Fluent's neutral colour ramp, type ramp, corner radii,
+shadows and motion, with WikiRand's indigo as the brand colour, in light and
+dark. It is a port of the same core (`src/wiki.js` → `Wiki.kt`): random
+articles, topics with redirect resolution and category matching, prefetching
+and history.
+
+- the reader: image, topic tag, title, description and intro; swipe for the
+  next or previous article; auto-refresh on a timer with a progress bar and a
+  pause button; *Read on Wikipedia*, share, and save for later
+- **Saved** articles
+- a **home-screen widget** that shows a random article and refreshes in the
+  background (every 15 minutes to 12 hours); tap it to read the article, or
+  the shuffle button for a new one
+- settings: Wikipedia language, topics, interval, images, theme; the interface
+  is Persian and right-to-left when the language is Persian
+
+Build and install (needs JDK 17+ and the Android SDK; `android/local.properties`
+points Gradle at it):
+
+```bash
+cd android
+./gradlew :app:testDebugUnitTest      # JVM tests for the Wikipedia core and settings
+./gradlew :app:assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+As in Posdater, `settings.gradle.kts` pulls Google's Android artifacts from the
+Myket mirror (`maven.myket.ir`), since Google's own Maven host refuses some
+networks.
+
 ## Project layout
 
 ```

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="canvas">#141414</color>
+    <color name="brand_bg2">#26214D</color>
+    <color name="brand_fg">#C9C3FF</color>
+    <color name="widget_bg">#1F1F1F</color>
+    <color name="widget_stroke">#1FFFFFFF</color>
+    <color name="widget_fg1">#FFFFFF</color>
+    <color name="widget_fg2">#D6D6D6</color>
+    <color name="widget_fg3">#ADADAD</color>
+    <color name="widget_chip">#333333</color>
+</resources>
