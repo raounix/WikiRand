@@ -4,12 +4,10 @@
 
 A small desktop **widget** that shows the summary of a random Wikipedia article every few minutes, with a button to open the full article in your browser.
 
-ویجت دسکتاپ که هر چند دقیقه (به انتخاب شما) یک مطلب تصادفی از ویکی‌پدیا پیدا می‌کند، خلاصه‌اش را نشان می‌دهد و لینک خواندن کامل مطلب را می‌دهد.
-
 ## Features
 
 - Random article summary (title, short description, image, intro) from the official Wikipedia REST API
-- **Topics**: limit articles to subjects you care about (e.g. *programming*, *astronomy*, *تاریخ ایران*). Each topic is resolved to Wikipedia's own term, searched, and filtered by title/categories so you get on-topic articles, not ones that merely mention the word. With several topics, one is picked at random each time
+- **Topics**: limit articles to subjects you care about (e.g. *programming*, *astronomy*, *Iranian history*). Each topic is resolved to Wikipedia's own term, searched, and filtered by title/categories so you get on-topic articles, not ones that merely mention the word. With several topics, one is picked at random each time
 - Auto-refresh on an interval you choose (1 minute – 24 hours), with a progress bar and countdown
 - Pauses while your mouse is over the widget, so the article doesn't change while you read
 - Back/forward through recently shown articles; the next article is prefetched, so it appears instantly
